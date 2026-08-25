@@ -80,8 +80,14 @@ FullSnap captures the currently open webpage as a single stitched image file and
 - Not being used or transferred for purposes unrelated to the item's single purpose ✔
 - Not being used or transferred to determine creditworthiness or for lending ✔
 
-**Privacy policy URL:** required. Host `PRIVACY.md` somewhere public — a GitHub Pages
-site, a Gist, or the repo's rendered README all qualify — and paste the URL here.
+**Privacy policy URL:** ✅ live and verified public —
+
+```
+https://github.com/cobymyers/FullSnap/blob/main/PRIVACY.md
+```
+
+Do not rename the branch, move the file, or make the repo private after submitting;
+a dead privacy-policy link gets a published listing flagged.
 
 ---
 
