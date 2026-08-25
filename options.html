@@ -1,0 +1,157 @@
+<meta charset="utf-8">
+<title>FullSnap — Options</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fg: #1f1f1f;
+    --muted: #5f6368;
+    --line: #dadce0;
+    --accent: #1a73e8;
+    --bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #e8eaed; --muted: #9aa0a6; --line: #3c4043; --accent: #8ab4f8; --bg: #202124; }
+  }
+  body {
+    margin: 0;
+    padding: 20px;
+    width: 440px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  p.lede { margin: 0 0 18px; color: var(--muted); }
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 16px; padding: 12px 0 0; }
+  legend { padding: 0 8px 0 0; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+  .row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row > label { flex: 0 0 150px; }
+  .row > .control { flex: 1; display: flex; align-items: center; gap: 8px; }
+  input[type="number"], select, textarea {
+    font: inherit; color: inherit; background: transparent;
+    border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px;
+  }
+  input[type="number"] { width: 84px; }
+  select { width: 100%; }
+  textarea { width: 100%; resize: vertical; min-height: 54px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; margin: -4px 0 12px 162px; }
+  .units { color: var(--muted); }
+  footer { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  button {
+    font: inherit; padding: 6px 14px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: inherit;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #202124; } }
+  #status { color: var(--muted); margin-left: auto; }
+</style>
+
+<h1>FullSnap</h1>
+<p class="lede">Settings apply to the next capture. Nothing here leaves your browser.</p>
+
+<fieldset>
+  <legend>Size and quality</legend>
+
+  <div class="row">
+    <label for="format">Image format</label>
+    <span class="control">
+      <select id="format">
+        <option value="image/webp">WebP — smallest (default)</option>
+        <option value="image/jpeg">JPEG — most compatible</option>
+        <option value="image/png">PNG — lossless, largest</option>
+      </select>
+    </span>
+  </div>
+
+  <div class="row">
+    <label for="quality">Quality</label>
+    <span class="control">
+      <input type="range" id="quality" min="0.3" max="1" step="0.01">
+      <output id="qualityOut" class="units"></output>
+    </span>
+  </div>
+  <div class="hint">0.80–0.85 is usually indistinguishable and much smaller. Ignored for PNG.</div>
+
+  <div class="row">
+    <label for="outputScale">Output scale</label>
+    <span class="control">
+      <select id="outputScale">
+        <option value="1">1× — CSS pixels (default)</option>
+        <option value="native">Native — full retina, ~4× the bytes</option>
+      </select>
+    </span>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>Pacing</legend>
+
+  <div class="row">
+    <label for="settleDelay">Settle delay</label>
+    <span class="control">
+      <input type="number" id="settleDelay" min="0" max="5000" step="10">
+      <span class="units">ms after each scroll — raise on animation-heavy pages</span>
+    </span>
+  </div>
+
+  <div class="row">
+    <label for="firstSettleDelay">First-frame delay</label>
+    <span class="control">
+      <input type="number" id="firstSettleDelay" min="0" max="10000" step="10">
+      <span class="units">ms before the first frame</span>
+    </span>
+  </div>
+
+  <div class="row">
+    <label for="imageWaitMax">Image wait cap</label>
+    <span class="control">
+      <input type="number" id="imageWaitMax" min="0" max="10000" step="50">
+      <span class="units">ms ceiling on in-view images</span>
+    </span>
+  </div>
+
+  <div class="row">
+    <label for="freezeAnimations">Freeze animations</label>
+    <span class="control">
+      <input type="checkbox" id="freezeAnimations">
+      <span class="units">Pause CSS animations and transitions during the run</span>
+    </span>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>Advanced</legend>
+
+  <div class="row">
+    <label for="maxFrames">Max frames</label>
+    <span class="control">
+      <input type="number" id="maxFrames" min="1" max="2000" step="10">
+      <span class="units">Hard stop for infinite-scroll pages</span>
+    </span>
+  </div>
+
+  <div class="row" style="align-items: flex-start">
+    <label for="hideSelectors" style="padding-top: 5px">Hide before capture</label>
+    <span class="control">
+      <textarea id="hideSelectors" spellcheck="false"
+        placeholder="One CSS selector per line, e.g.&#10;#onetrust-banner-sdk&#10;.chat-widget"></textarea>
+    </span>
+  </div>
+
+  <div class="row">
+    <label for="debug">Console logging</label>
+    <span class="control">
+      <input type="checkbox" id="debug">
+      <span class="units">Log a per-run summary to the page console</span>
+    </span>
+  </div>
+</fieldset>
+
+<footer>
+  <button id="save" class="primary" type="button">Save</button>
+  <button id="reset" type="button">Restore defaults</button>
+  <span id="status" role="status" aria-live="polite"></span>
+</footer>
+
+<script src="options.js"></script>
