@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FullSnap",
-  "version": "1.4.0",
-  "description": "Capture an entire webpage as a single image using real browser pixels (single-pass scroll + stitch).",
+  "version": "1.4.1",
+  "description": "Save an entire webpage as one image in a single click. No uploads, no tracking.",
   "minimum_chrome_version": "102",
   "permissions": [
     "activeTab",

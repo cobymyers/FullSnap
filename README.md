@@ -1,4 +1,4 @@
-# FullSnap (v1.4)
+# FullSnap (v1.4.1)
 
 Chrome extension (MV3). Captures a whole page as one image using **real browser
 pixels** — it scrolls once, screenshotting each viewport via `chrome.tabs.captureVisibleTab`,
@@ -41,7 +41,7 @@ Right-click the toolbar icon → **Options**, or open the extension's card on
 
 | Setting | Default | Notes |
 |---|---|---|
-| Image format | WebP | JPEG for max compatibility, PNG only if lossless matters. |
+| Image format | WebP | JPEG for max compatibility, PNG only if lossless matters. Captures taller than 16,383 px are saved as JPEG instead, since WebP cannot hold them. |
 | Quality | `0.92` | 0.80–0.85 is usually indistinguishable and much smaller. Ignored for PNG. |
 | Output scale | `1×` | `1×` = CSS pixels. Native = full retina, ~4× the bytes. |
 

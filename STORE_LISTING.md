@@ -16,7 +16,7 @@ FullSnap
 **Short description** (max 132 chars — must match `manifest.json`'s `description`)
 
 ```
-Capture an entire webpage as a single image using real browser pixels (single-pass scroll + stitch).
+Save an entire webpage as one image in a single click. No uploads, no tracking.
 ```
 
 **Category:** Workflow & Planning (alternative: Developer Tools)

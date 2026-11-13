@@ -39,6 +39,7 @@
   };
 
   const STYLE_ID = 'fpc-freeze-style';
+  const WEBP_MAX_EDGE = 16383;
   const EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
   let CFG = { ...DEFAULTS };
@@ -123,7 +124,9 @@
     if (S.mode === 'window') {
       return {
         get: () => window.scrollY,
-        set: (y) => window.scrollTo(0, y),
+        // 'instant' overrides CSS scroll-behavior: smooth, which would otherwise
+        // leave the page mid-animation when the frame is captured.
+        set: (y) => window.scrollTo({ left: 0, top: y, behavior: 'instant' }),
         viewH: () => window.innerHeight,
         viewW: () => document.documentElement.clientWidth,
         contentH: () => {
@@ -138,7 +141,7 @@
     const el = S.el;
     return {
       get: () => el.scrollTop,
-      set: (y) => { el.scrollTop = y; },
+      set: (y) => el.scrollTo({ top: y, behavior: 'instant' }),
       viewH: () => el.clientHeight,
       viewW: () => el.clientWidth,
       contentH: () => el.scrollHeight,
@@ -197,11 +200,11 @@
     return out;
   }
 
-  function fileName() {
+  function fileName(type) {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
     const slug = (location.hostname + location.pathname)
       .replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 80);
-    return `${slug}_${stamp}.${EXT[CFG.format] || 'png'}`;
+    return `${slug}_${stamp}.${EXT[type] || 'png'}`;
   }
 
   function growCanvas(canvas, newHeight, bg) {
@@ -221,7 +224,15 @@
 
     let S, api, restore;
     const hiddenEls = [];
-    const hide = (el) => { hiddenEls.push([el, el.style.visibility]); el.style.visibility = 'hidden'; };
+    const hiddenSet = new Set();
+    // Each element is recorded once, so its original visibility is what gets restored
+    // even when it matches a hide selector and is also sticky.
+    const hide = (el) => {
+      if (hiddenSet.has(el)) return;
+      hiddenSet.add(el);
+      hiddenEls.push([el, el.style.visibility]);
+      el.style.visibility = 'hidden';
+    };
     let bitmap = null;
 
     try {
@@ -276,7 +287,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, outW, outH);
 
-      const sticky = findStickyElements();
       let frame = 0;
       let lastY = -1;
       let targetY = 0;
@@ -299,7 +309,14 @@
           break;
         }
 
-        if (frame === 1) { sticky.forEach(hide); await raf(); }
+        // Fixed/sticky elements stay in frame 0 and are hidden after that so they
+        // don't repeat. Re-scanned every frame, because many headers only turn fixed
+        // once the page has been scrolled.
+        if (frame > 0) {
+          const before = hiddenEls.length;
+          findStickyElements().forEach(hide);
+          if (hiddenEls.length > before) await raf();
+        }
 
         const measured = Math.max(api.contentH(), viewH);
         await badge(`${Math.min(99, Math.round(((actualY + viewH) / measured) * 100))}%`, 'busy');
@@ -348,8 +365,16 @@
       await badge('sav', 'busy');
       log('done:', frame + 1, 'frames ->', outW + 'x' + outH);
 
+      // Chrome's WebP encoder silently crops anything past 16383 px on either edge,
+      // so a long page saved as WebP would lose its bottom. JPEG goes to 65535.
+      let format = CFG.format;
+      if (format === 'image/webp' && (outW > WEBP_MAX_EDGE || outH > WEBP_MAX_EDGE)) {
+        format = 'image/jpeg';
+        log('too tall for WebP (' + outW + 'x' + outH + '), saving as JPEG');
+      }
+
       const blob = await new Promise((res, rej) =>
-        canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode failed'))), CFG.format, CFG.quality)
+        canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode failed'))), format, CFG.quality)
       );
 
       // Saved through a blob URL rather than chrome.downloads, so the extension
@@ -357,7 +382,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = fileName();
+      a.download = fileName(blob.type);
       document.documentElement.appendChild(a);
       a.click();
       a.remove();
@@ -376,7 +401,7 @@
       freeze(false);
       if (api && restore) {
         api.set(restore.y);
-        window.scrollTo(restore.winX, restore.winY);
+        window.scrollTo({ left: restore.winX, top: restore.winY, behavior: 'instant' });
       }
       running = false;
     }
