@@ -1,4 +1,4 @@
-# FullSnap (v1.4.1)
+# FullSnap (v1.4.2)
 
 Chrome extension (MV3). Captures a whole page as one image using **real browser
 pixels** — it scrolls once, screenshotting each viewport via `chrome.tabs.captureVisibleTab`,

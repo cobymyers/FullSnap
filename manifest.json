@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FullSnap",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Save an entire webpage as one image in a single click. No uploads, no tracking.",
   "minimum_chrome_version": "102",
   "permissions": [

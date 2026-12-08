@@ -97,7 +97,7 @@ a dead privacy-policy link gets a published listing flagged.
 |---|---|---|
 | Store icon | 128×128 PNG | ✅ `store/store-icon-128.png` |
 | Screenshots | 1280×800 or 640×400 PNG/JPEG, 1–5 of them | ✅ 3 ready in `store/` |
-| Small promo tile | 440×280 PNG/JPEG | ⬜ optional but recommended |
+| Small promo tile | 440×280 PNG/JPEG | ✅ `store/promo-small-440x280.png` (shown on the search-results card) |
 | Marquee promo tile | 1400×560 | ⬜ optional |
 
 Ready in `store/`, upload in this order:
@@ -107,7 +107,10 @@ Ready in `store/`, upload in this order:
 3. `screenshot-3-options.png` — the settings dialog
 
 Rebuild any of them with `python3 store/make_screenshots.py`; raw sources live in
-`store/source/`. Icons are regenerated with `python3 store/make_icon.py`.
+`store/source/`. Icons are regenerated with `python3 store/make_icon.py`, and the
+promo tile with `python3 store/make_promo.py`. The look (black tile, orange camera mark)
+and the tile bullets are set by `CURRENT`, `CURRENT_GLYPH` and `CURRENT_BULLETS` at the
+top of those scripts.
 
 ---
 
